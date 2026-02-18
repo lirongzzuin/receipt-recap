@@ -1,0 +1,31 @@
+name = "receipt-recap"
+main = ".open-next/worker.js"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ── 정적 자산 (Cloudflare Pages 배포 시 자동 처리) ──────────────────────────
+[assets]
+directory = ".open-next/assets"
+
+# ── R2 버킷 바인딩 (영수증 이미지 저장) ────────────────────────────────────
+[[r2_buckets]]
+binding = "RECEIPT_BUCKET"
+bucket_name = "receipt-recap-images"
+
+# ── Cron Triggers (정기 결제 처리) ──────────────────────────────────────────
+[triggers]
+crons = ["0 0 * * *"]   # 매일 자정 UTC
+
+# ── 환경 변수 (민감하지 않은 값만 여기에, 나머지는 wrangler secret) ──────────
+[vars]
+NODE_ENV = "production"
+USE_NEON_ADAPTER = "true"
+# 아래 변수들은 wrangler secret put 명령으로 추가:
+# AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET
+# DATABASE_URL, DIRECT_URL
+# ENCRYPTION_KEY
+# TOSS_CLIENT_KEY, TOSS_SECRET_KEY, TOSS_WEBHOOK_SECRET
+# STORAGE_ACCESS_KEY, STORAGE_SECRET_KEY, STORAGE_BUCKET
+# STORAGE_REGION, STORAGE_ENDPOINT, STORAGE_CDN_URL
+# CRON_SECRET
+# RESVG_WASM_URL (선택: CDN URL, 기본값으로 jsdelivr 사용)
